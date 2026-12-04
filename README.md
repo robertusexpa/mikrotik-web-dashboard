@@ -49,8 +49,8 @@ Catatan: aturan firewall `LABNET - Block Internet` adalah aturan DROP. Saat atur
 
 ## Cara Menjalankan
 
-1. Salin `backend/config.example.php` menjadi `backend/config.local.php`, lalu isi `host`, `username`, dan `password` akun REST API router. File `config.local.php` tidak di-upload ke GitHub.
-2. Siapkan sertifikat HTTPS: buat CA dan sertifikat router dengan OpenSSL (SAN berisi IP router), import ke router, lalu aktifkan `www-ssl` di **IP > Services**. Simpan sertifikat CA publik di `backend/certs/ca.crt` (folder ini tidak di-upload).
+1. Salin `backend/config.example.php` menjadi `backend/config.local.php`, lalu sesuaikan dengan router Anda.
+2. Siapkan sertifikat HTTPS: buat CA dan sertifikat router dengan OpenSSL (SAN berisi IP router), import ke router, lalu aktifkan `www-ssl` di **IP > Services**. Simpan sertifikat CA publik di `backend/certs/ca.crt`.
 3. Pastikan grup user API di router memiliki policy `read`, `write`, `api`, `rest-api`, `policy`, dan `test`.
 4. Jalankan server dari folder proyek:
 
@@ -59,13 +59,6 @@ php -S 127.0.0.1:8000
 ```
 
 5. Buka `http://127.0.0.1:8000/frontend/index.html`.
-
-## Keamanan
-
-- Password, kunci privat, dan sertifikat tidak disimpan di repository (`.gitignore`).
-- Backend memverifikasi sertifikat HTTPS router (`CURLOPT_SSL_VERIFYPEER` aktif).
-- Backend hanya mengizinkan daftar endpoint GET tertentu dan dua aksi POST (`toggle-internet`, `set-bandwidth`).
-- Pengaturan sensitif (user, sertifikat, service, terminal) sengaja tetap dilakukan lewat Winbox.
 
 ## Penggunaan AI
 
