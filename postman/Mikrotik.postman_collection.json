@@ -1,0 +1,191 @@
+{
+	"info": {
+		"_postman_id": "08e61fa8-0454-4e1f-b407-327618d72858",
+		"name": "Mikrotik",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49010560",
+		"_collection_link": "https://payload-engineer-26779645-5978428.postman.co/workspace/Robertus-Expa-Abdhi-Guna's-Work~7e2c05aa-0ebe-41be-8ac1-24d375f99f38/collection/49010560-08e61fa8-0454-4e1f-b407-327618d72858?action=share&source=collection_link&creator=49010560"
+	},
+	"item": [
+		{
+			"name": "01 - System Resource",
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://192.168.10.254/rest/system/resource",
+					"protocol": "http",
+					"host": [
+						"192",
+						"168",
+						"10",
+						"254"
+					],
+					"path": [
+						"rest",
+						"system",
+						"resource"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "02- IP Address",
+			"request": {
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "password",
+							"value": "{{password}}",
+							"type": "string"
+						},
+						{
+							"key": "username",
+							"value": "{{username}}",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://192.168.10.254/rest/ip/address",
+					"protocol": "http",
+					"host": [
+						"192",
+						"168",
+						"10",
+						"254"
+					],
+					"path": [
+						"rest",
+						"ip",
+						"address"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "03 - Interface",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "04 - Ethernet Interface",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "05 - DHCP Server",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "06 - DHCP Leases",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "07 - IP Routes",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "08 - DNS Settings",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "09 - Firewall Filter",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "10 - NAT Rules",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "11 - ARP Table",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "12 - Wireless Interface",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "13 - System Identity",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "14 - System Clock",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "15 - Sysrem Package",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		}
+	]
+}

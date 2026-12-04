@@ -8,3 +8,18 @@ __pycache__/
 *.rsc
 
 .DS_Store
+
+# Konfigurasi lokal dan rahasia
+/backend/config.local.php
+# Rahasia dan kredensial (jangan di-upload)
+backend/config.local.php
+backend/certs/
+*.key
+*.pem
+*.csr
+*.srl
+*.p12
+.env
+*.backup
+*.rsc
+postman/*environment*.json

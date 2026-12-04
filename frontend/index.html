@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<!-- Dikembangkan dengan bantuan AI: Claude Sonnet 5.5 (Anthropic) -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabNet FTI - Manajemen Akses Internet</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #111720;
+    --surface: #1b2534;
+    --surface2: #202c3e;
+    --border: #2b3a50;
+    --text: #f3f6fc;
+    --muted: #91a2bc;
+    --green: #28dda5;
+    --red: #ff626d;
+    --blue: #29416c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+}
+
+.topbar {
+    height: 71px;
+    background: #1b2534;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#60a5fa,#28dda5);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand-name { font-size: 17px; font-weight: 700; }
+.brand-sub { color: var(--muted); font-size: 11px; }
+.admin { color: var(--muted); }
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 24px 28px 45px;
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+h1 { font-size: 20px; margin: 0 0 3px; }
+.subtitle { color: var(--muted); margin: 0; }
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input, select {
+    background: #1b2534;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-family: inherit;
+    outline: none;
+}
+
+.search { width: 265px; }
+
+.summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 17px 0;
+}
+
+.summary span {
+    background: #1b2534;
+    border: 1px solid var(--border);
+    padding: 7px 13px;
+    border-radius: 22px;
+    color: var(--muted);
+}
+
+.summary strong { color: var(--text); }
+
+.categories {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0 17px;
+    flex-wrap: wrap;
+}
+
+.category {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+}
+
+.category.active {
+    background: #29416c;
+    border-color: #456a9e;
+    color: white;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 23px 0 13px;
+}
+
+.section-title h2 {
+    font-size: 15px;
+    margin: 0;
+}
+
+.section-title span { color: var(--muted); font-size: 11px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    min-width: 0;
+}
+
+.card::before {
+    content: "";
+    height: 4px;
+    display: block;
+    background: var(--green);
+}
+
+.card.off::before { background: var(--red); }
+
+.card-body { padding: 15px; }
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 11px;
+}
+
+.room {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.room-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: #263b64;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+}
+
+.room-name { font-size: 14px; font-weight: 700; }
+.room-desc { color: var(--muted); font-size: 11px; }
+
+.status {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #123d35;
+    color: var(--green);
+}
+
+.status.off {
+    background: #48272e;
+    color: var(--red);
+}
+
+.bandwidth {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.info-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+.info-line strong { color: var(--text); }
+
+.limit-row { display: flex; gap: 7px; }
+.limit-row input { width: 100%; min-width: 0; padding: 8px 10px; font-weight: 600; }
+
+button.save {
+    background: #26364d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: white;
+    padding: 0 13px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pc-info { color: var(--muted); font-size: 11px; margin: 9px 0 6px; }
+
+.pc-dots { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+
+.dot {
+    width: 9px;
+    height: 9px;
+    background: #34445b;
+    border-radius: 3px;
+}
+
+.dot.online { background: var(--green); }
+
+.note {
+    color: #7789a3;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 7px;
+    margin-bottom: 9px;
+    font-size: 11px;
+}
+
+.toggle {
+    width: 100%;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px;
+    color: white;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--green);
+}
+
+.toggle.close { background: var(--red); }
+
+.empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 35px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+}
+
+.notice {
+    margin-top: 18px;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: #182231;
+    font-size: 11px;
+}
+
+.card.real { border-color: #456a9e; }
+.card.real .note { color: var(--green); }
+.card.error .note { color: var(--red); }
+button:disabled { opacity: .55; cursor: wait; }
+
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+.nav a.active { background: #29416c; border-color: #456a9e; color: white; }
+.nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.topbar-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+@media(max-width:1100px) {
+    .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:600px) {
+    .container { padding: 20px 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .search { width: 100%; }
+    .actions { width: 100%; }
+    .actions input { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">L</div>
+        <div>
+            <div class="brand-name">LabNet FTI</div>
+            <div class="brand-sub">Kontrol internet ruang kelas & lab</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <nav class="nav">
+            <a href="monitoring.html">Monitoring</a>
+            <a href="konfigurasi.html">Konfigurasi</a>
+            <a href="index.html" class="active">Kontrol LabNet</a>
+        </nav>
+        <div class="admin">Administrator</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <div>
+            <h1>Akses Internet Laboratorium</h1>
+            <p class="subtitle">Kelola akses internet dan pembatasan bandwidth per VLAN.</p>
+        </div>
+
+        <div class="actions">
+            <input class="search" id="search" placeholder="🔎 Cari nama lab, kelas atau VLAN...">
+            <select id="filter">
+                <option value="all">Semua Lokasi</option>
+                <option value="lab">Hanya Lab</option>
+                <option value="kelas">Hanya Ruang Kelas</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="summary">
+        <span>VLAN <strong id="count">12</strong></span>
+        <span>Aktif <strong id="active">7</strong></span>
+        <span>Terblokir <strong id="blocked">5</strong></span>
+        <span>PC online <strong id="pcs">94</strong></span>
+        <span>Trafic <strong>719 Mbps</strong></span>
+    </div>
+
+    <div class="categories">
+        <button class="category active" data-category="all">Semua Lokasi</button>
+        <button class="category" data-category="lab">🖥 Lab Kelas</button>
+        <button class="category" data-category="kelas">🏫 Ruang Kelas</button>
+    </div>
+
+    <section id="lab-section">
+        <div class="section-title">
+            <h2>🖥 Laboratorium</h2>
+            <span>Area laboratorium FTI</span>
+        </div>
+        <div class="grid" id="lab-grid"></div>
+    </section>
+
+    <section id="kelas-section">
+        <div class="section-title">
+            <h2>🏫 Ruang Kelas</h2>
+            <span>Area ruang perkuliahan</span>
+        </div>
+        <div class="grid" id="kelas-grid"></div>
+    </section>
+
+    <div class="notice">
+        Kartu "Router Nyata" terhubung ke MikroTik RouterOS melalui REST API. Kartu VLAN lainnya masih data contoh.
+    </div>
+
+</main>
+
+<script>
+const API = '/backend/api.php';
+
+const locations = [
+    {vlan:'uji',label:'Router Nyata',name:'Laptop Uji (192.168.10.252)',type:'lab',gateway:'192.168.10.254',limit:5,pcs:1,online:1,active:true,real:true,note:'Terhubung ke MikroTik REST API'},
+    {vlan:'vlan10',name:'Lab Komputer 1',type:'lab',gateway:'172.17.10.1',limit:100,pcs:8,online:6,active:false},
+    {vlan:'vlan11',name:'Lab Komputer 2',type:'lab',gateway:'172.17.11.1',limit:100,pcs:8,online:6,active:false},
+    {vlan:'vlan12',name:'Lab Komputer 3',type:'lab',gateway:'172.17.12.1',limit:100,pcs:11,online:8,active:false},
+    {vlan:'vlan13',name:'Lab Komputer 4',type:'lab',gateway:'172.17.13.1',limit:100,pcs:10,online:8,active:true},
+    {vlan:'vlan14',name:'Lab Jaringan',type:'lab',gateway:'172.17.14.1',limit:100,pcs:11,online:7,active:true},
+    {vlan:'vlan15',name:'Lab Multimedia',type:'lab',gateway:'172.17.15.1',limit:100,pcs:8,online:7,active:true},
+    {vlan:'vlan16',name:'Lab Basis Data',type:'lab',gateway:'172.17.16.1',limit:100,pcs:10,online:7,active:false},
+    {vlan:'vlan17',name:'Lab Cyber Security',type:'lab',gateway:'172.17.17.1',limit:100,pcs:12,online:12,active:true},
+    {vlan:'vlan20',name:'Ruang 201',type:'kelas',gateway:'172.17.20.1',limit:100,pcs:20,online:15,active:true},
+    {vlan:'vlan21',name:'Ruang 202',type:'kelas',gateway:'172.17.21.1',limit:100,pcs:20,online:17,active:true},
+    {vlan:'vlan22',name:'Ruang 203',type:'kelas',gateway:'172.17.22.1',limit:100,pcs:20,online:12,active:false},
+    {vlan:'vlan23',name:'Ruang 204',type:'kelas',gateway:'172.17.23.1',limit:100,pcs:20,online:18,active:true}
+];
+
+let selectedCategory = 'all';
+
+function esc(text) {
+    return String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function cardHTML(item) {
+    const icon = item.type === 'lab' ? '🖥' : '🏫';
+    const status = item.active ? 'Internet Aktif' : 'Terblokir';
+    const disabledAttr = item.busy ? 'disabled' : '';
+    let dots = '';
+
+    for(let i=0; i<item.pcs; i++) {
+        dots += `<span class="dot ${i<item.online?'online':''}"></span>`;
+    }
+
+    return `
+    <article class="card ${item.active?'':'off'} ${item.real?'real':''} ${item.error?'error':''}">
+        <div class="card-body">
+            <div class="card-head">
+                <div class="room">
+                    <div class="room-icon">${icon}</div>
+                    <div>
+                        <div class="room-name">${esc(item.label || item.vlan)}</div>
+                        <div class="room-desc">${esc(item.name)}</div>
+                    </div>
+                </div>
+                <span class="status ${item.active?'':'off'}">${status}</span>
+            </div>
+
+            <div class="bandwidth">
+                <div class="info-line">
+                    <span>Gateway <strong>${item.gateway}</strong></span>
+                    <span>Limit <strong>${item.limit} Mbps</strong></span>
+                </div>
+                <div class="limit-row">
+                    <input type="number" min="1" max="${item.real?100:1000}"
+                        value="${item.limit}" id="limit-${item.vlan}">
+                    <button class="save" ${disabledAttr} onclick="saveLimit('${item.vlan}')">Simpan</button>
+                </div>
+            </div>
+
+            <div class="pc-info">${item.online} dari ${item.pcs} PC online</div>
+            <div class="pc-dots">${dots}</div>
+            <div class="note">${esc(item.note || 'Tanpa catatan')}</div>
+
+            <button class="toggle ${item.active?'close':''}" ${disabledAttr}
+                onclick="toggleAccess('${item.vlan}')">
+                ${item.busy ? 'Menghubungi router...' : (item.active?'Tutup Internet':'Buka Internet')}
+            </button>
+        </div>
+    </article>`;
+}
+
+function render() {
+    const search = document.getElementById('search').value.toLowerCase();
+
+    let filtered = locations.filter(item => {
+        const matchesCategory = selectedCategory === 'all' || item.type === selectedCategory;
+        const matchesSearch = item.name.toLowerCase().includes(search) ||
+            item.vlan.toLowerCase().includes(search) ||
+            (item.label || '').toLowerCase().includes(search);
+        return matchesCategory && matchesSearch;
+    });
+
+    const labs = filtered.filter(item => item.type === 'lab');
+    const kelas = filtered.filter(item => item.type === 'kelas');
+
+    document.getElementById('lab-grid').innerHTML =
+        labs.length ? labs.map(cardHTML).join('') : '<div class="empty">Tidak ada laboratorium ditemukan.</div>';
+
+    document.getElementById('kelas-grid').innerHTML =
+        kelas.length ? kelas.map(cardHTML).join('') : '<div class="empty">Tidak ada ruang kelas ditemukan.</div>';
+
+    document.getElementById('lab-section').style.display =
+        selectedCategory === 'kelas' ? 'none' : 'block';
+
+    document.getElementById('kelas-section').style.display =
+        selectedCategory === 'lab' ? 'none' : 'block';
+
+    // Ringkasan hanya menghitung data contoh (kartu uji nyata tidak dihitung)
+    const sample = locations.filter(x => !x.real);
+    document.getElementById('count').textContent = sample.length;
+    document.getElementById('active').textContent = sample.filter(x=>x.active).length;
+    document.getElementById('blocked').textContent = sample.filter(x=>!x.active).length;
+    document.getElementById('pcs').textContent = sample.reduce((sum,x)=>sum+x.online,0);
+}
+
+async function callApi(action, body) {
+    const res = await fetch(`${API}?action=${action}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+    });
+    try {
+        return await res.json();
+    } catch (e) {
+        throw new Error('Respons backend bukan JSON yang valid.');
+    }
+}
+
+function routerError(data) {
+    let msg = (data && data.message) ? data.message : 'Gagal menghubungi router.';
+    if (data && data.router && data.router.detail) {
+        msg += ' (' + data.router.detail + ')';
+    }
+    return msg;
+}
+
+async function toggleAccess(vlan) {
+    const item = locations.find(x => x.vlan === vlan);
+    if (!item) return;
+
+    if (!item.real) {
+        alert('Kartu ' + vlan + ' masih data contoh dan belum terhubung ke MikroTik. Gunakan kartu "Router Nyata" untuk pengujian.');
+        return;
+    }
+
+    // enabled:true = internet DIBUKA (aturan block di-disable di router)
+    const openInternet = !item.active;
+    item.busy = true;
+    item.error = false;
+    render();
+
+    try {
+        const data = await callApi('toggle-internet', {enabled: openInternet});
+        const confirmed = data.success === true && data.router &&
+            data.router.disabled === String(openInternet);
+
+        if (confirmed) {
+            item.active = openInternet;
+            item.note = 'Dikonfirmasi router: aturan block ' + (openInternet ? 'nonaktif (internet dibuka)' : 'aktif (internet ditutup)');
+        } else {
+            item.error = true;
+            item.note = 'Gagal: ' + routerError(data);
+        }
+    } catch (e) {
+        item.error = true;
+        item.note = 'Gagal: ' + e.message;
+    }
+
+    item.busy = false;
+    render();
+}
+
+async function saveLimit(vlan) {
+    const item = locations.find(x => x.vlan === vlan);
+    if (!item) return;
+
+    if (!item.real) {
+        alert('Kartu ' + vlan + ' masih data contoh dan belum terhubung ke MikroTik. Gunakan kartu "Router Nyata" untuk pengujian.');
+        return;
+    }
+
+    const value = Number(document.getElementById('limit-' + vlan).value);
+    if (!Number.isInteger(value) || value < 1 || value > 100) {
+        item.error = true;
+        item.note = 'Bandwidth harus bilangan bulat 1 sampai 100 Mbps.';
+        render();
+        return;
+    }
+
+    item.busy = true;
+    item.error = false;
+    render();
+
+    try {
+        const data = await callApi('set-bandwidth', {limit_mbps: value});
+        const hasRouterError = data.router && data.router.error;
+
+        if (data.success === true && !hasRouterError) {
+            item.limit = value;
+            item.note = 'Dikonfirmasi router: limit ' + (data.bandwidth || value + 'M/' + value + 'M');
+        } else {
+            item.error = true;
+            item.note = 'Gagal: ' + routerError(data);
+        }
+    } catch (e) {
+        item.error = true;
+        item.note = 'Gagal: ' + e.message;
+    }
+
+    item.busy = false;
+    render();
+}
+
+document.querySelectorAll('.category').forEach(button => {
+    button.addEventListener('click', () => {
+        document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+        button.classList.add('active');
+        selectedCategory = button.dataset.category;
+        render();
+    });
+});
+
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('filter').addEventListener('change',e=>{
+    selectedCategory = e.target.value;
+    document.querySelectorAll('.category').forEach(b=>{
+        b.classList.toggle('active',b.dataset.category===selectedCategory);
+    });
+    render();
+});
+
+render();
+</script>
+
+</body>
+</html>

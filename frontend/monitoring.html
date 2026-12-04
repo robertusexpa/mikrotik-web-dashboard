@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<!-- Dikembangkan dengan bantuan AI: Claude Sonnet 5.5 (Anthropic) -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabNet FTI - Monitoring Router</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #111720;
+    --surface: #1b2534;
+    --surface2: #202c3e;
+    --border: #2b3a50;
+    --text: #f3f6fc;
+    --muted: #91a2bc;
+    --green: #28dda5;
+    --red: #ff626d;
+    --amber: #ffc857;
+    --blue: #29416c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+}
+
+.topbar {
+    height: 71px;
+    background: #1b2534;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    gap: 14px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#60a5fa,#28dda5);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.brand-name { font-size: 17px; font-weight: 700; }
+.brand-sub { color: var(--muted); font-size: 11px; }
+
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-weight: 600;
+}
+
+.nav a.active { background: #29416c; border-color: #456a9e; color: white; }
+.nav a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.container { max-width: 1450px; margin: auto; padding: 24px 28px 45px; }
+
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+h1 { font-size: 20px; margin: 0 0 3px; }
+.subtitle { color: var(--muted); margin: 0; }
+
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+.pill {
+    padding: 7px 13px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: #1b2534;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.pill.ok { background: #123d35; color: var(--green); border-color: #1d6b58; }
+.pill.bad { background: #48272e; color: var(--red); border-color: #7a3a44; }
+
+button.btn {
+    background: #26364d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: white;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button.btn:disabled { opacity: .55; cursor: wait; }
+
+label.auto { color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0 16px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.card-body { padding: 16px; }
+
+.stat-label { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.stat-value.small { font-size: 17px; }
+.stat-sub { color: var(--muted); font-size: 11px; margin-top: 6px; overflow-wrap: anywhere; }
+
+.bar { height: 7px; background: #34445b; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--green); border-radius: 4px; transition: width .4s; }
+.bar span.warn { background: var(--amber); }
+.bar span.hot { background: var(--red); }
+
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-title h2 { font-size: 14px; margin: 0; }
+.section-title span { color: var(--muted); font-size: 11px; }
+
+dl.info { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 9px 12px; padding: 16px; }
+dl.info dt { color: var(--muted); }
+dl.info dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; font-size: 11px; background: var(--surface2); }
+tr:last-child td { border-bottom: 0; }
+td.wrap { white-space: normal; min-width: 220px; }
+
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #123d35;
+    color: var(--green);
+}
+
+.badge.off { background: #48272e; color: var(--red); }
+.badge.muted { background: #26364d; color: var(--muted); }
+
+.msg { padding: 18px 16px; color: var(--muted); }
+.msg.err { color: var(--red); }
+
+.block { margin-bottom: 16px; }
+
+.notice {
+    margin-top: 18px;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: #182231;
+    font-size: 11px;
+}
+
+@media(max-width:1100px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two { grid-template-columns: 1fr; }
+}
+
+@media(max-width:600px) {
+    .container { padding: 20px 14px; }
+    .stats { grid-template-columns: 1fr; }
+    .topbar { height: auto; padding: 12px 14px; flex-wrap: wrap; }
+    dl.info { grid-template-columns: 105px 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar span { transition: none; }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">L</div>
+        <div>
+            <div class="brand-name">LabNet FTI</div>
+            <div class="brand-sub">Monitoring MikroTik via REST API (HTTPS)</div>
+        </div>
+    </div>
+    <nav class="nav">
+        <a href="monitoring.html" class="active">Monitoring</a>
+        <a href="konfigurasi.html">Konfigurasi</a>
+        <a href="index.html">Kontrol LabNet</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <div>
+            <h1>Monitoring Router</h1>
+            <p class="subtitle">Data langsung dari MikroTik hAP lite lewat backend PHP.</p>
+        </div>
+        <div class="tools">
+            <span class="pill" id="conn">Menghubungi router...</span>
+            <span class="pill" id="updated">Belum diperbarui</span>
+            <label class="auto"><input type="checkbox" id="auto" checked> Perbarui otomatis (15 detik)</label>
+            <button class="btn" id="refresh">Perbarui sekarang</button>
+        </div>
+    </div>
+
+    <section class="stats">
+        <div class="card"><div class="card-body">
+            <div class="stat-label">Beban CPU</div>
+            <div class="stat-value" id="cpu">-</div>
+            <div class="bar"><span id="cpu-bar"></span></div>
+            <div class="stat-sub" id="cpu-sub">-</div>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <div class="stat-label">Memori (RAM)</div>
+            <div class="stat-value" id="ram">-</div>
+            <div class="bar"><span id="ram-bar"></span></div>
+            <div class="stat-sub" id="ram-sub">-</div>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <div class="stat-label">Uptime</div>
+            <div class="stat-value" id="uptime">-</div>
+            <div class="stat-sub" id="clock">-</div>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <div class="stat-label">Versi RouterOS</div>
+            <div class="stat-value small" id="version">-</div>
+            <div class="stat-sub" id="board">-</div>
+        </div></div>
+    </section>
+
+    <section class="two">
+        <div class="card">
+            <div class="section-title"><h2>Informasi Router</h2><span>System</span></div>
+            <dl class="info" id="router-info"><dt>Memuat</dt><dd>-</dd></dl>
+        </div>
+        <div class="card">
+            <div class="section-title"><h2>Status Kontrol LabNet</h2><span>Firewall dan Simple Queue</span></div>
+            <dl class="info" id="labnet-info"><dt>Memuat</dt><dd>-</dd></dl>
+        </div>
+    </section>
+
+    <section class="card block">
+        <div class="section-title"><h2>Interface</h2><span id="if-count"></span></div>
+        <div class="table-wrap" id="if-body"><div class="msg">Memuat data...</div></div>
+    </section>
+
+    <section class="card block">
+        <div class="section-title"><h2>Alamat IP Router</h2><span id="ip-count"></span></div>
+        <div class="table-wrap" id="ip-body"><div class="msg">Memuat data...</div></div>
+    </section>
+
+    <section class="card block">
+        <div class="section-title"><h2>Perangkat Terhubung</h2><span id="dev-count">Gabungan tabel ARP dan DHCP lease</span></div>
+        <div class="table-wrap" id="dev-body"><div class="msg">Memuat data...</div></div>
+    </section>
+
+    <section class="card block">
+        <div class="section-title">
+            <h2>Log Router</h2>
+            <button class="btn" id="log-refresh">Muat ulang log</button>
+        </div>
+        <div class="table-wrap" id="log-body"><div class="msg">Memuat data...</div></div>
+    </section>
+
+    <div class="notice">
+        Halaman ini hanya membaca data (GET). Perubahan konfigurasi dilakukan dari halaman Kontrol LabNet.
+        Koneksi backend ke router memakai HTTPS dengan sertifikat buatan CA lokal.
+    </div>
+
+</main>
+
+<script>
+const API = '/backend/api.php';
+const $ = id => document.getElementById(id);
+
+function esc(text) {
+    return String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function one(data) { return Array.isArray(data) ? (data[0] || {}) : (data || {}); }
+function list(data) { return Array.isArray(data) ? data : []; }
+
+function formatBytes(value) {
+    let n = Number(value);
+    if (!isFinite(n)) return '-';
+    const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+    let i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? n : n.toFixed(1)) + ' ' + units[i];
+}
+
+// "5000000" atau "5M" atau "10k" -> bit per detik
+function parseRate(text) {
+    const m = /^(\d+(?:\.\d+)?)([kKmMgG]?)$/.exec(String(text).trim());
+    if (!m) return null;
+    const mult = {'':1, k:1e3, K:1e3, m:1e6, M:1e6, g:1e9, G:1e9}[m[2]];
+    return Number(m[1]) * mult;
+}
+
+function formatRate(text) {
+    const v = parseRate(text);
+    if (v === null) return esc(text);
+    const mbps = v / 1e6;
+    return (Number.isInteger(mbps) ? mbps : mbps.toFixed(1)) + ' Mbps';
+}
+
+function ipToNumber(ip) {
+    const p = String(ip).split('.').map(Number);
+    if (p.length !== 4 || p.some(isNaN)) return 0;
+    return ((p[0] * 256 + p[1]) * 256 + p[2]) * 256 + p[3];
+}
+
+async function api(resource) {
+    let res;
+    try {
+        res = await fetch(`${API}?resource=${resource}`);
+    } catch (e) {
+        throw new Error('Backend tidak bisa dihubungi. Pastikan server PHP berjalan.');
+    }
+    let data;
+    try {
+        data = await res.json();
+    } catch (e) {
+        throw new Error('Respons backend bukan JSON yang valid.');
+    }
+    if (!res.ok || (data && data.success === false)) {
+        let msg = (data && data.message) || 'Gagal mengambil data.';
+        const err = data && data.error;
+        const detail = err && typeof err === 'object' ? (err.detail || err.message) : null;
+        if (detail) msg += ' (' + detail + ')';
+        throw new Error(msg);
+    }
+    return data;
+}
+
+function showError(id, message) {
+    $(id).innerHTML = `<div class="msg err">${esc(message)}</div>`;
+}
+
+function barClass(pct) { return pct >= 85 ? 'hot' : (pct >= 65 ? 'warn' : ''); }
+
+function setBar(id, pct) {
+    const el = $(id);
+    el.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    el.className = barClass(pct);
+}
+
+function dl(rows) {
+    return rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');
+}
+
+function table(headers, rows) {
+    if (!rows.length) return '<div class="msg">Tidak ada data.</div>';
+    return `<table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+const td = v => `<td>${v}</td>`;
+
+/* ---------- Bagian-bagian halaman ---------- */
+
+async function loadResource() {
+    const r = one(await api('system-resource'));
+    const cpu = Number(r['cpu-load']);
+    const total = Number(r['total-memory']);
+    const free = Number(r['free-memory']);
+    const used = total - free;
+    const pct = total > 0 ? Math.round(used / total * 100) : 0;
+
+    $('cpu').textContent = isFinite(cpu) ? cpu + '%' : '-';
+    setBar('cpu-bar', cpu);
+    $('cpu-sub').textContent = (r['cpu'] || '-') + (r['cpu-count'] ? ' (' + r['cpu-count'] + ' core)' : '');
+
+    $('ram').textContent = total > 0 ? pct + '%' : '-';
+    setBar('ram-bar', pct);
+    $('ram-sub').textContent = formatBytes(used) + ' terpakai dari ' + formatBytes(total);
+
+    $('uptime').textContent = r['uptime'] || '-';
+    $('version').textContent = r['version'] || '-';
+    $('board').textContent = (r['board-name'] || '-') + ' / ' + (r['architecture-name'] || '-');
+    return r;
+}
+
+async function loadInfo(resource) {
+    const identity = one(await api('system-identity'));
+    const clock = one(await api('system-clock'));
+    $('clock').textContent = (clock['date'] || '') + ' ' + (clock['time'] || '');
+    $('router-info').innerHTML = dl([
+        ['Identity', esc(identity['name'] || '-')],
+        ['Board', esc(resource['board-name'] || '-')],
+        ['Arsitektur', esc(resource['architecture-name'] || '-')],
+        ['CPU', esc(resource['cpu'] || '-')],
+        ['Versi', esc(resource['version'] || '-')],
+        ['Zona waktu', esc(clock['time-zone-name'] || '-')]
+    ]);
+}
+
+async function loadLabnet() {
+    const rules = list(await api('firewall-filter'));
+    const queues = list(await api('simple-queue'));
+    const rule = rules.find(r => r['.id'] === '*2' || r['comment'] === 'LABNET - Block Internet');
+    const queue = queues.find(q => q['.id'] === '*1' || q['name'] === 'LabNet-Test-Laptop');
+
+    const rows = [];
+    if (rule) {
+        // Aturan DROP: disabled = pemblokiran tidak berlaku = internet terbuka
+        const open = rule['disabled'] === 'true';
+        rows.push(['Aturan firewall', esc(rule['comment'] || rule['.id'])]);
+        rows.push(['Status aturan', `<span class="badge ${open ? '' : 'off'}">${open ? 'Disabled' : 'Enabled'}</span>`]);
+        rows.push(['Akses internet', `<span class="badge ${open ? '' : 'off'}">${open ? 'Terbuka' : 'Diblokir'}</span>`]);
+        rows.push(['Paket / byte', esc((rule['packets'] || '0') + ' / ' + (rule['bytes'] || '0'))]);
+    } else {
+        rows.push(['Aturan firewall', '<span class="badge muted">Tidak ditemukan</span>']);
+    }
+    if (queue) {
+        const parts = String(queue['max-limit'] || '').split('/');
+        rows.push(['Simple Queue', esc(queue['name'] || queue['.id'])]);
+        rows.push(['Target', esc(queue['target'] || '-')]);
+        rows.push(['Limit upload', parts[0] ? formatRate(parts[0]) : '-']);
+        rows.push(['Limit download', parts[1] ? formatRate(parts[1]) : '-']);
+    } else {
+        rows.push(['Simple Queue', '<span class="badge muted">Tidak ditemukan</span>']);
+    }
+    $('labnet-info').innerHTML = dl(rows);
+}
+
+async function loadInterfaces() {
+    const items = list(await api('interface'));
+    $('if-count').textContent = items.length + ' interface';
+    $('if-body').innerHTML = table(
+        ['Nama', 'Tipe', 'Status', 'MAC', 'RX', 'TX', 'Komentar'],
+        items.map(i => {
+            const disabled = i['disabled'] === 'true';
+            const running = i['running'] === 'true';
+            const badge = disabled ? '<span class="badge muted">Disabled</span>'
+                : (running ? '<span class="badge">Running</span>' : '<span class="badge off">Tidak terhubung</span>');
+            return [td(`<strong>${esc(i['name'])}</strong>`), td(esc(i['type'])), td(badge),
+                td(esc(i['mac-address'] || '-')), td(formatBytes(i['rx-byte'])), td(formatBytes(i['tx-byte'])),
+                td(esc(i['comment'] || '-'))];
+        })
+    );
+}
+
+async function loadAddresses() {
+    const items = list(await api('ip-address'));
+    $('ip-count').textContent = items.length + ' alamat';
+    $('ip-body').innerHTML = table(
+        ['Alamat', 'Network', 'Interface', 'Status', 'Komentar'],
+        items.map(a => [
+            td(`<strong>${esc(a['address'])}</strong>`), td(esc(a['network'] || '-')),
+            td(esc(a['actual-interface'] || a['interface'] || '-')),
+            td(a['disabled'] === 'true' ? '<span class="badge muted">Disabled</span>' : '<span class="badge">Aktif</span>'),
+            td(esc(a['comment'] || '-'))
+        ])
+    );
+}
+
+async function loadDevices() {
+    let leases = [];
+    try { leases = list(await api('dhcp-leases')); } catch (e) { leases = []; }
+    const arp = list(await api('arp'));
+
+    const byMac = new Map();
+    arp.forEach(a => {
+        const mac = (a['mac-address'] || '').toUpperCase();
+        if (!mac) return;
+        byMac.set(mac, {ip: a['address'], mac, host: '', iface: a['interface'], status: a['status'] || 'arp', source: 'ARP'});
+    });
+    leases.forEach(l => {
+        const mac = (l['mac-address'] || '').toUpperCase();
+        if (!mac) return;
+        const existing = byMac.get(mac);
+        if (existing) {
+            existing.host = l['host-name'] || l['comment'] || '';
+            existing.source = 'ARP + DHCP';
+        } else {
+            byMac.set(mac, {ip: l['address'], mac, host: l['host-name'] || l['comment'] || '',
+                iface: l['server'] || '-', status: l['status'] || '-', source: 'DHCP'});
+        }
+    });
+
+    const devices = [...byMac.values()].sort((a, b) => ipToNumber(a.ip) - ipToNumber(b.ip));
+    $('dev-count').textContent = devices.length + ' perangkat (ARP dan DHCP lease)';
+    $('dev-body').innerHTML = table(
+        ['Alamat IP', 'MAC', 'Nama host', 'Interface', 'Status', 'Sumber'],
+        devices.map(d => [
+            td(`<strong>${esc(d.ip || '-')}</strong>`), td(esc(d.mac)), td(esc(d.host || '-')),
+            td(esc(d.iface || '-')), td(`<span class="badge muted">${esc(d.status)}</span>`), td(esc(d.source))
+        ])
+    );
+}
+
+async function loadLog() {
+    $('log-refresh').disabled = true;
+    try {
+        const items = list(await api('log')).slice(-12).reverse();
+        $('log-body').innerHTML = table(
+            ['Waktu', 'Topik', 'Pesan'],
+            items.map(l => [td(esc(l['time'])), td(esc(l['topics'])), `<td class="wrap">${esc(l['message'])}</td>`])
+        );
+    } catch (e) {
+        showError('log-body', e.message);
+    }
+    $('log-refresh').disabled = false;
+}
+
+/* ---------- Pemuatan data ---------- */
+
+let busy = false;
+
+async function section(errorId, fn) {
+    try { return await fn(); } catch (e) { if (errorId) showError(errorId, e.message); return null; }
+}
+
+async function refreshAll() {
+    if (busy) return;
+    busy = true;
+    $('refresh').disabled = true;
+
+    // Dipanggil berurutan agar router hAP lite (RAM kecil) tidak kewalahan
+    let resource = null;
+    try {
+        resource = await loadResource();
+        $('conn').textContent = 'Terhubung ke router';
+        $('conn').className = 'pill ok';
+    } catch (e) {
+        $('conn').textContent = 'Gagal terhubung: ' + e.message;
+        $('conn').className = 'pill bad';
+    }
+
+    if (resource) {
+        await section('router-info', () => loadInfo(resource));
+        await section('labnet-info', loadLabnet);
+        await section('if-body', loadInterfaces);
+        await section('ip-body', loadAddresses);
+        await section('dev-body', loadDevices);
+        $('updated').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID');
+    }
+
+    $('refresh').disabled = false;
+    busy = false;
+}
+
+$('refresh').addEventListener('click', refreshAll);
+$('log-refresh').addEventListener('click', loadLog);
+
+setInterval(() => { if ($('auto').checked) refreshAll(); }, 15000);
+
+refreshAll().then(loadLog);
+</script>
+
+</body>
+</html>
