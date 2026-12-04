@@ -19,8 +19,6 @@ mikrotik-web-dashboard/
 ├── backend/
 │   ├── api.php               # Backend REST API (GET monitoring, POST kontrol)
 │   ├── config.example.php    # Template konfigurasi (tanpa data asli)
-│   ├── demo-api.php
-│   └── test-connection.php
 ├── frontend/
 │   ├── index.html            # Kontrol LabNet (buka/tutup internet, bandwidth)
 │   ├── monitoring.html       # Monitoring CPU, RAM, uptime, interface, perangkat, log
