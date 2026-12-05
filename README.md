@@ -21,8 +21,7 @@ mikrotik-web-dashboard/
 │   ├── config.example.php    # Template konfigurasi (tanpa data asli)
 ├── frontend/
 │   ├── index.html            # Kontrol LabNet (buka/tutup internet, bandwidth)
-│   ├── monitoring.html       # Monitoring CPU, RAM, uptime, interface, perangkat, log
-│   └── konfigurasi.html      # Menu seperti Winbox (Interfaces, IP, Queues, Log, System)
+│   └── monitoring.html       # Monitoring CPU, RAM, uptime, interface, perangkat, log
 ├── docs/
 ├── postman/
 └── README.md
@@ -65,7 +64,7 @@ Proyek ini dikembangkan dengan bantuan AI **Claude Sonnet 5.5 (Anthropic)**.
 Bagian yang dibantu AI:
 - Penelusuran error `not enough permissions (9)` pada REST API.
 - Penulisan dan perbaikan `backend/api.php` (HTTPS, aksi POST, endpoint monitoring).
-- Pembuatan halaman `frontend/index.html`, `monitoring.html`, dan `konfigurasi.html`.
+- Pembuatan halaman `frontend/index.html` dan `monitoring.html`.
 - Panduan pembuatan sertifikat HTTPS dengan OpenSSL dan konfigurasi `www-ssl`.
 - Penyusunan README ini.
 
