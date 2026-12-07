@@ -23,3 +23,5 @@ backend/certs/
 *.backup
 *.rsc
 postman/*environment*.json
+
+backend/users.local.php

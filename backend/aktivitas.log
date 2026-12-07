@@ -1,0 +1,3 @@
+2026-12-07 06:07:19 | expa | tambah vlan {"name":"test","vlan-id":"99","interface":"ether3","comment":"LabNet-web: kelas 443"}
+2026-12-07 06:09:54 | expa | tambah ip-address {"address":"172.168.10.1\/24","interface":"ether3","comment":"LabNet-web: kelas 301"}
+2026-12-07 06:10:11 | expa | remove ip-address *2

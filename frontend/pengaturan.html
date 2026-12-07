@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- Dikembangkan dengan bantuan AI: Claude Sonnet 5.5 (Anthropic) -->
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabNet FTI - Pengaturan Router</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="auth.js"></script>
+<style>
+:root{--bg:#111720;--surface:#1b2534;--surface2:#202c3e;--border:#2b3a50;--text:#f3f6fc;--muted:#91a2bc;--green:#28dda5;--red:#ff626d;--amber:#ffc857}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',sans-serif;font-size:13px}
+.topbar{height:71px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#60a5fa,#28dda5);display:grid;place-items:center;font-size:17px;font-weight:700}
+.brand-name{font-size:17px;font-weight:700}.brand-sub{color:var(--muted);font-size:11px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:10px;border:1px solid var(--border);font-weight:600}
+.nav a.active{background:#29416c;border-color:#456a9e;color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 71px)}
+.side{background:#161e2b;border-right:1px solid var(--border);padding:16px 12px}
+.side h3{margin:6px 10px 8px;font-size:11px;color:var(--muted);font-weight:500}
+.side a{display:block;padding:10px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:600;margin-bottom:3px}
+.side a.active{background:#29416c;color:#fff}
+.main{padding:24px 28px 45px;min-width:0}
+h1{font-size:20px;margin:0 0 3px}.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;margin-bottom:16px}
+.ct{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.ct h2{font-size:14px;margin:0}.ct span{color:var(--muted);font-size:11px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--border);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:11px;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;background:#123d35;color:var(--green)}
+.badge.off{background:#48272e;color:var(--red)}.badge.mu{background:#26364d;color:var(--muted)}
+.msg{padding:18px 16px;color:var(--muted)}.msg.err{color:var(--red)}
+.pad{padding:16px;border-top:1px solid var(--border)}
+.pad.first{border-top:0}
+.note{color:var(--amber);font-size:11px;margin:0 0 12px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+input[type=text],input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--text);font-size:12px}
+button.btn,button.mini{background:#26364d;border:1px solid var(--border);border-radius:10px;color:#fff;font-family:inherit;font-weight:600;cursor:pointer}
+button.btn{padding:10px 18px;margin-top:14px;background:linear-gradient(90deg,#3b82f6,#28dda5);color:#06281f;border:0}
+button.mini{padding:5px 11px;font-size:11px;margin-right:4px}
+button.mini.danger{color:var(--red)}
+button:disabled{opacity:.55;cursor:wait}
+.res{margin-top:10px;font-size:12px;min-height:16px}.res.ok{color:var(--green)}.res.bad{color:var(--red)}
+.notice{padding:12px 15px;border:1px solid var(--border);border-radius:10px;color:var(--muted);background:#182231;font-size:11px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{display:flex;flex-wrap:wrap;gap:6px;border-right:0;border-bottom:1px solid var(--border)}.side h3{display:none}.main{padding:20px 14px}.topbar{height:auto;padding:12px 14px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">L</div><div><div class="brand-name">LabNet FTI</div><div class="brand-sub">Pengaturan router dari web</div></div></div>
+  <nav class="nav">
+    <a href="monitoring.html">Monitoring</a>
+    <a href="index.html">Kontrol LabNet</a>
+    <a href="pengaturan.html" class="active">Pengaturan</a>
+  </nav>
+</header>
+<div class="layout">
+  <nav class="side" id="side">
+    <h3>Pengaturan</h3>
+    <a href="#ip" data-m="ip">IP Address</a>
+    <a href="#vlan" data-m="vlan">VLAN</a>
+    <a href="#dns" data-m="dns">DNS</a>
+    <a href="#firewall" data-m="firewall">Firewall</a>
+    <a href="#nat" data-m="nat">NAT</a>
+  </nav>
+  <main class="main">
+    <h1 id="title">-</h1>
+    <p class="sub">Entri yang dibuat dari web bisa dinonaktifkan atau dihapus. Konfigurasi bawaan router hanya ditampilkan.</p>
+    <div id="content"></div>
+    <div class="notice">Jaringan manajemen (ether2 dan 192.168.10.0/24) serta ether1 (jaringan kampus) dilindungi dan tidak bisa diubah dari web. Semua perubahan dicatat di backend/aktivitas.log.</div>
+  </main>
+</div>
+<script>
+const API = '/backend/manage.php';
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g = k => r => esc(r[k] || '-');
+const cmt = r => esc((r.comment || '').replace(/^LabNet-web:?\s*/, '') || '-');
+
+const T = (k, l, ph, opt) => ({k, l, ph, opt, t: 'text'});
+const N = (k, l, ph) => ({k, l, ph, t: 'number'});
+const S = (k, l, opts, opt) => ({k, l, opts, opt, t: 'select'});
+const I = (k, l, deny, opt, only) => ({k, l, deny, opt, only, t: 'iface'});
+
+const BLOCKS = {
+  'ip-address': {title: 'Alamat IP', note: 'Tidak boleh di ether1, ether2, atau jaringan 192.168.10.0/24.',
+    cols: [['Alamat', r => `<strong>${esc(r.address)}</strong>`], ['Network', g('network')], ['Interface', g('interface')], ['Keterangan', cmt]],
+    form: [T('address', 'Alamat (CIDR)', '172.17.10.1/24'), I('interface', 'Interface', ['ether1', 'ether2']), T('comment', 'Keterangan', 'Gateway Lab 1', 1)]},
+  'vlan': {title: 'VLAN Interface', note: 'Interface induk harus port ether selain ether1. Pemisahan lalu lintas VLAN yang sesungguhnya butuh perangkat yang mengirim paket bertag.',
+    cols: [['Nama', r => `<strong>${esc(r.name)}</strong>`], ['VLAN ID', g('vlan-id')], ['Interface induk', g('interface')], ['Keterangan', cmt]],
+    form: [T('name', 'Nama VLAN', 'vlan10'), N('vlan-id', 'VLAN ID (1-4094)', '10'), I('interface', 'Interface induk', ['ether1'], 0, 'ether'), T('comment', 'Keterangan', 'Lab Komputer 1', 1)]},
+  'dns-static': {title: 'DNS Static', note: '',
+    cols: [['Nama', r => `<strong>${esc(r.name)}</strong>`], ['Alamat', g('address')], ['Keterangan', cmt]],
+    form: [T('name', 'Nama host', 'labnet.fti.local'), T('address', 'Alamat IP', '192.168.10.254'), T('comment', 'Keterangan', '', 1)]},
+  'firewall': {title: 'Firewall Filter', note: 'Hanya chain forward. Aturan baru ditaruh di urutan paling bawah dan perlu minimal satu kondisi.',
+    cols: [['Aksi', r => `<span class="badge ${r.action === 'accept' ? '' : 'off'}">${esc(r.chain)} / ${esc(r.action)}</span>`],
+      ['Kondisi', r => esc(['src-address', 'dst-address', 'src-address-list', 'dst-address-list', 'protocol', 'dst-port', 'in-interface', 'out-interface']
+        .filter(k => r[k]).map(k => k + '=' + r[k]).join(', ') || '-')], ['Keterangan', cmt]],
+    form: [S('action', 'Aksi', ['drop', 'accept', 'reject']), T('src-address', 'Src. Address', '172.17.10.0/24', 1), T('dst-address', 'Dst. Address', '', 1),
+      T('src-address-list', 'Src. Address List', 'Labnet-blocked', 1), S('protocol', 'Protocol', ['tcp', 'udp', 'icmp'], 1), T('dst-port', 'Dst. Port', '80,443', 1),
+      I('in-interface', 'In. Interface', [], 1), I('out-interface', 'Out. Interface', [], 1), T('comment', 'Keterangan', 'Blok contoh', 1)]},
+  'address-list': {title: 'Address List', note: 'Menambah alamat ke daftar Labnet-blocked membuat perangkat itu terkena aturan LABNET - Block Internet (kalau aturannya enabled).',
+    cols: [['Daftar', r => `<strong>${esc(r.list)}</strong>`], ['Alamat', g('address')], ['Keterangan', cmt]],
+    form: [T('list', 'Nama daftar', 'Labnet-blocked'), T('address', 'Alamat IP / CIDR', '192.168.10.251'), T('comment', 'Keterangan', 'Laptop uji 2', 1)]},
+  'nat': {title: 'NAT (srcnat masquerade)', note: 'Dipakai agar jaringan LAN bisa keluar lewat port WAN (biasanya ether1).',
+    cols: [['Chain / Aksi', r => `${esc(r.chain)} / ${esc(r.action)}`], ['Out. Interface', g('out-interface')], ['Src. Address', g('src-address')], ['Keterangan', cmt]],
+    form: [I('out-interface', 'Out. Interface', [], 0), T('src-address', 'Src. Address', '192.168.10.0/24', 1), T('comment', 'Keterangan', 'Internet LAN', 1)]}
+};
+
+const MENUS = {
+  ip: {title: 'IP Address', blocks: ['ip-address']},
+  vlan: {title: 'VLAN', blocks: ['vlan']},
+  dns: {title: 'DNS', dns: true, blocks: ['dns-static']},
+  firewall: {title: 'Firewall', blocks: ['firewall', 'address-list']},
+  nat: {title: 'NAT', blocks: ['nat']}
+};
+
+let current = 'ip', IFACES = [];
+
+async function call(url, opt) {
+  let r;
+  try { r = await fetch(url, opt); } catch (e) { throw new Error('Backend tidak bisa dihubungi. Pastikan server PHP berjalan.'); }
+  if (r.status === 401) { location.replace('login.html'); throw new Error('Belum login.'); }
+  let d;
+  try { d = await r.json(); } catch (e) { throw new Error('Respons backend tidak valid (status ' + r.status + '). Pastikan backend/manage.php ada.'); }
+  if (!r.ok || d.success === false) throw new Error(d.message || 'Gagal.');
+  return d;
+}
+const list = res => call(`${API}?resource=${res}`).then(d => d.data);
+const post = (action, type, body) => call(`${API}?action=${action}&type=${type}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+
+function fieldHTML(f) {
+  let ctl;
+  if (f.t === 'select') ctl = `<select name="${f.k}">${f.opt ? '<option value=""></option>' : ''}${f.opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+  else if (f.t === 'iface') {
+    const names = IFACES.filter(n => !f.deny.includes(n) && (!f.only || n.startsWith(f.only)));
+    ctl = `<select name="${f.k}">${f.opt ? '<option value=""></option>' : ''}${names.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+  } else ctl = `<input type="${f.t}" name="${f.k}" placeholder="${esc(f.ph || '')}" autocomplete="off"${f.t === 'number' ? ' min="1" max="4094"' : ''}${f.opt ? '' : ' required'}>`;
+  return `<div><label>${esc(f.l)}</label>${ctl}</div>`;
+}
+
+function blockHTML(key) {
+  const b = BLOCKS[key];
+  return `<section class="card"><div class="ct"><h2>${esc(b.title)}</h2><span id="n-${key}"></span></div>
+    <div class="tw" id="t-${key}"><div class="msg">Memuat data...</div></div>
+    <form class="pad" data-type="${key}">${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
+      <div class="fields">${b.form.map(fieldHTML).join('')}</div>
+      <button class="btn" type="submit">Tambah</button><div class="res" role="status"></div></form></section>`;
+}
+
+function dnsHTML() {
+  return `<section class="card"><div class="ct"><h2>Pengaturan DNS Router</h2><span>IP &gt; DNS</span></div>
+    <form class="pad first" id="dns-form"><p class="note">Klien DHCP memakai router sebagai DNS, jadi pilihan izin permintaan DNS sebaiknya tetap aktif.</p>
+      <div class="fields"><div><label>Server DNS (pisahkan koma, maksimal 4)</label><input type="text" name="servers" placeholder="8.8.8.8,1.1.1.1" required></div></div>
+      <label class="chk"><input type="checkbox" name="allow"> Izinkan permintaan DNS dari jaringan</label>
+      <button class="btn" type="submit">Simpan DNS</button><div class="res" role="status"></div></form></section>`;
+}
+
+async function loadDns() {
+  try {
+    const d = await list('dns');
+    const f = $('dns-form');
+    f.servers.value = d.servers || '';
+    f.allow.checked = d['allow-remote-requests'] === 'true';
+  } catch (e) { $('dns-form').querySelector('.res').textContent = e.message; $('dns-form').querySelector('.res').className = 'res bad'; }
+}
+
+async function loadBlock(key) {
+  const b = BLOCKS[key], box = $('t-' + key);
+  try {
+    const rows = await list(key);
+    $('n-' + key).textContent = rows.length + ' data';
+    if (!rows.length) { box.innerHTML = '<div class="msg">Belum ada data.</div>'; return; }
+    box.innerHTML = `<table><thead><tr>${b.cols.map(c => `<th>${esc(c[0])}</th>`).join('')}<th>Status</th><th>Asal</th><th>Aksi</th></tr></thead><tbody>${rows.map(r => {
+      const off = r.disabled === 'true';
+      const act = r._web
+        ? `<button class="mini" data-act="toggle" data-type="${key}" data-id="${esc(r['.id'])}" data-enable="${off}">${off ? 'Aktifkan' : 'Nonaktifkan'}</button><button class="mini danger" data-act="remove" data-type="${key}" data-id="${esc(r['.id'])}">Hapus</button>`
+        : '<span class="badge mu">Bawaan</span>';
+      return `<tr>${b.cols.map(c => `<td>${c[1](r)}</td>`).join('')}<td><span class="badge ${off ? 'off' : ''}">${off ? 'Nonaktif' : 'Aktif'}</span></td><td>${r._web ? '<span class="badge">Dibuat web</span>' : '<span class="badge mu">Router</span>'}</td><td>${act}</td></tr>`;
+    }).join('')}</tbody></table>`;
+  } catch (e) { box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+
+async function show() {
+  const m = MENUS[current];
+  $('title').textContent = m.title;
+  document.querySelectorAll('#side a[data-m]').forEach(a => a.classList.toggle('active', a.dataset.m === current));
+  try { IFACES = (await list('interface')).map(i => i.name); } catch (e) { IFACES = []; }
+  $('content').innerHTML = (m.dns ? dnsHTML() : '') + m.blocks.map(blockHTML).join('');
+  if (m.dns) await loadDns();
+  for (const k of m.blocks) await loadBlock(k);
+}
+
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (!f.dataset.type && f.id !== 'dns-form') return;
+  e.preventDefault();
+  const res = f.querySelector('.res'), btn = f.querySelector('button[type=submit]');
+  res.className = 'res'; res.textContent = 'Mengirim ke router...'; btn.disabled = true;
+  try {
+    if (f.id === 'dns-form') {
+      await post('dns-set', '', {servers: f.servers.value.split(',').map(s => s.trim()).filter(Boolean), allowRemote: f.allow.checked});
+      res.textContent = 'Pengaturan DNS disimpan.';
+    } else {
+      const body = {};
+      new FormData(f).forEach((v, k) => { v = String(v).trim(); if (v !== '') body[k] = v; });
+      if (body['vlan-id']) body['vlan-id'] = Number(body['vlan-id']);
+      await post('add', f.dataset.type, body);
+      res.textContent = 'Berhasil ditambahkan.';
+      f.reset();
+      await loadBlock(f.dataset.type);
+    }
+    res.className = 'res ok';
+  } catch (err) { res.textContent = err.message; res.className = 'res bad'; }
+  btn.disabled = false;
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'remove' && !confirm('Hapus entri ini dari router?')) return;
+  b.disabled = true;
+  try {
+    await post(b.dataset.act, b.dataset.type, b.dataset.act === 'toggle' ? {id: b.dataset.id, enabled: b.dataset.enable === 'true'} : {id: b.dataset.id});
+  } catch (err) { alert(err.message); }
+  await loadBlock(b.dataset.type);
+});
+
+function route() { const h = location.hash.slice(1); current = MENUS[h] ? h : 'ip'; show(); }
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>

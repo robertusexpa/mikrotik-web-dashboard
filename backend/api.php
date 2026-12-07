@@ -3,6 +3,9 @@
 
 header('Content-Type: application/json; charset=utf-8');
 
+require __DIR__ . '/auth.php';
+requireLogin();
+
 $config = require __DIR__ . '/config.local.php';
 
 $host = $config['router']['host'];

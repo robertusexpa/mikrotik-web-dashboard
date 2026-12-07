@@ -40,7 +40,8 @@ mikrotik-web-dashboard/
 | Pembatasan kecepatan yang sesungguhnya | **Belum diuji** (alasan sama) |
 | Kartu VLAN lain di halaman Kontrol LabNet | **Data contoh**, VLAN belum dibuat di router |
 | Pemisahan VLAN fisik | **Belum diuji** (butuh managed switch) |
-| Login admin web | Belum ada (pengembangan lanjutan) |
+| Login admin web (sesi PHP, password disimpan sebagai hash) | Teruji |
+| Menu Pengaturan di web (IP address, VLAN, DNS, firewall, NAT) | Sedang diuji: penambahan VLAN dari web berhasil, menu lain belum diuji |
 
 Catatan: aturan firewall `LABNET - Block Internet` adalah aturan DROP. Saat aturan **disabled**, internet terbuka. Saat **enabled**, internet diblokir.
 
